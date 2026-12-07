@@ -1,0 +1,63 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://spells/casting_controller.gd" id="3_casting"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" path="res://dialogue/dialogue_box.tscn" id="5_dialogue"]
+[ext_resource type="Script" path="res://ui/aim_reticle.gd" id="6_reticle"]
+[ext_resource type="Script" path="res://gestures/gesture_canvas.gd" id="7_canvas"]
+[ext_resource type="PackedScene" path="res://main/transition.tscn" id="8_transition"]
+[ext_resource type="Script" path="res://gestures/gesture_template.gd" id="9_template"]
+[ext_resource type="Resource" path="res://gestures/templates/star.tres" id="10_star"]
+[ext_resource type="Resource" path="res://gestures/templates/water.tres" id="11_water"]
+[ext_resource type="Resource" path="res://gestures/templates/heart.tres" id="12_heart"]
+[ext_resource type="Resource" path="res://gestures/templates/lava.tres" id="13_lava"]
+[ext_resource type="Resource" path="res://gestures/templates/lightning.tres" id="14_lightning"]
+[ext_resource type="Resource" path="res://gestures/decoys/circle.tres" id="15_circle"]
+[ext_resource type="Resource" path="res://gestures/decoys/square.tres" id="16_square"]
+[ext_resource type="Resource" path="res://gestures/decoys/triangle.tres" id="17_triangle"]
+[ext_resource type="Resource" path="res://gestures/decoys/arc.tres" id="18_arc"]
+[ext_resource type="Resource" path="res://gestures/decoys/wave.tres" id="19_wave"]
+
+[ext_resource type="Script" path="res://lighting/ambient_light.gd" id="20_ambient"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="Ambient" type="CanvasModulate" parent="."]
+script = ExtResource("20_ambient")
+
+[node name="World" type="Node2D" parent="." groups=["World"]]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="CastingController" type="Node" parent="."]
+script = ExtResource("3_casting")
+
+[node name="Overlay" type="CanvasLayer" parent="." groups=["Overlay"]]
+layer = 5
+follow_viewport_enabled = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD" parent="UI" instance=ExtResource("4_hud")]
+
+[node name="DialogueBox" parent="UI" instance=ExtResource("5_dialogue")]
+
+[node name="AimReticle" type="Node2D" parent="UI"]
+script = ExtResource("6_reticle")
+
+[node name="GestureCanvas" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_canvas")
+gesture_templates = Array[ExtResource("9_template")]([ExtResource("10_star"), ExtResource("11_water"), ExtResource("12_heart"), ExtResource("13_lava"), ExtResource("14_lightning"), ExtResource("15_circle"), ExtResource("16_square"), ExtResource("17_triangle"), ExtResource("18_arc"), ExtResource("19_wave")])
+
+[node name="Transition" parent="." instance=ExtResource("8_transition")]

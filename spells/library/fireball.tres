@@ -19,3 +19,6 @@ lifetime = 1.6
 radius = 34.0
 status = "burning"
 status_time = 3.0
+light_radius = 70.0
+light_energy = 1.2
+light_flicker = 0.25

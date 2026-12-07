@@ -1,0 +1,36 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/level_exit.gd" id="1_script"]
+
+[ext_resource type="Script" path="res://lighting/glow_light.gd" id="2_glow"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_exit"]
+radius = 16.0
+
+[node name="LevelExit" type="Area2D"]
+z_index = 1
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_exit")
+
+[node name="Glow" type="PointLight2D" parent="."]
+script = ExtResource("2_glow")
+radius = 56.0
+base_energy = 0.9
+flicker = 0.12
+flicker_speed = 3.0
+
+[node name="Label" type="Label" parent="."]
+modulate = Color(1.7, 1.7, 1.7, 1)
+offset_left = -50.0
+offset_top = -34.0
+offset_right = 50.0
+offset_bottom = -20.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+horizontal_alignment = 1

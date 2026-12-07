@@ -6,6 +6,8 @@ extends RefCounted
 # No rotation stuff on purpose, so an upside down triangle is NOT a triangle.
 
 const NUM_POINTS: int = 32
+## Templates with a rotation_tolerance_deg try the drawing turned in steps of this many degrees.
+const ROTATION_STEP_DEG: float = 10.0
 
 ## Resamples a path into exactly N equidistant points to ensure fair comparisons
 static func resample(points: Array[Vector2], n: int) -> Array[Vector2]:
@@ -85,6 +87,48 @@ static func get_bounding_box_diagonal(points: Array[Vector2]) -> float:
 		max_y = max(max_y, p.y)
 	return Vector2(max_x - min_x, max_y - min_y).length()
 
+## When you close a loop (a star, a heart) you often go a little too far, past the point where
+## you started. That overshoot would be matched as part of the shape and ruin the score.
+## This cuts the drawing where it comes closest to its start point.
+static func trim_closing_overshoot(points: Array[Vector2]) -> Array[Vector2]:
+	var count := points.size()
+	if count < 8:
+		return points
+	var start := points[0]
+	var end_gap := start.distance_to(points[count - 1])
+	var best_index := count - 1
+	var best_gap := end_gap
+	# only the last part of the drawing can be an overshoot
+	for i in range(int(count * 0.6), count):
+		var gap := start.distance_to(points[i])
+		if gap < best_gap:
+			best_gap = gap
+			best_index = i
+	# only cut if it really gets closer, not because of a tiny wobble
+	if best_gap < end_gap * 0.8:
+		return points.slice(0, best_index + 1)
+	return points
+
+## Turns the points around their own centre (radians).
+static func rotate_points(points: Array[Vector2], angle: float) -> Array[Vector2]:
+	var centre := Vector2.ZERO
+	for p in points:
+		centre += p
+	centre /= points.size()
+	var rotated: Array[Vector2] = []
+	for p in points:
+		rotated.append(centre + (p - centre).rotated(angle))
+	return rotated
+
+## Rotate (if needed), resample and normalize the drawing, ready to be compared.
+static func prepare_drawing(points: Array[Vector2], closed: bool, angle: float) -> Array[Vector2]:
+	var turned := points
+	if angle != 0.0:
+		turned = rotate_points(points, angle)
+	if closed:
+		return normalize_shape(resample_closed(turned, NUM_POINTS))
+	return normalize_shape(resample(turned, NUM_POINTS))
+
 ## Centers on the centroid and scales so the longest side is 1.
 ## Uniform scale so lines/rectangles keep their proportions.
 static func normalize_shape(points: Array[Vector2]) -> Array[Vector2]:
@@ -139,37 +183,26 @@ static func path_distance(a: Array[Vector2], b: Array[Vector2], b_shift: int = 0
 
 ## Best score of the drawn shape against ONE template, trying every version
 ## the template allows (flipped, reversed, other start points).
-static func score_template(drawn: Array[Vector2], template: GestureTemplate) -> float:
+## Returns INF if it can't get below give_up_at (makes the bad matches fast to throw away).
+static func score_template(drawn: Array[Vector2], template: GestureTemplate, give_up_at: float = INF) -> float:
 	var best := INF
-
-	var flip_options: Array[bool] = [false]
-	if template.allow_flipped_h:
-		flip_options.append(true)
-
-	var reverse_options: Array[bool] = [false]
-	if template.bidirectional:
-		reverse_options.append(true)
-
-	for flip in flip_options:
-		for backwards in reverse_options:
-			var pts: Array[Vector2] = template.points.duplicate()
-			if flip:
-				pts = flip_horizontal(pts)
-			if backwards:
-				pts.reverse()
-
-			# closed shapes can be started from any point on the loop
-			var starts := pts.size() if template.is_closed_shape else 1
-			for shift in range(starts):
-				best = minf(best, path_distance(drawn, pts, shift, best))
-
+	for variant in template.get_variants():
+		# closed shapes can be started from any point on the loop
+		var starts: int = variant.size() if template.is_closed_shape else 1
+		for shift in range(starts):
+			best = minf(best, path_distance(drawn, variant, shift, minf(best, give_up_at)))
 	return best
 
 ## Does everything and returns a Dictionary, handy for debugging:
 ##   name    = the matched gesture, "" if nothing was close enough
 ##   closest = best guess even if it failed
 ##   score   = distance to that guess (0 = perfect, lower is better)
-##   scores  = every template's score by name (gap-rejected ones are missing)
+##   scores  = every template's score by name (gap-rejected ones are missing, hopeless ones are INF)
+##
+## Every template has its own limit (max_score, or score_threshold if it has none). The winner is
+## the template that is closest to ITS OWN limit, and it has to be inside it to count.
+## Templates that are only there to catch doodles (a circle or a square that no spell uses)
+## are a good way to stop those from being matched as a spell.
 static func recognize_scored(
 	drawn_points: Array[Vector2],
 	templates: Array[GestureTemplate],
@@ -186,12 +219,15 @@ static func recognize_scored(
 	if drawn_diagonal <= 0.0001 or drawn_diagonal < min_diagonal_px:
 		return result
 
-	# How far the end is from the start compared to the drawing size
-	var endpoint_gap_ratio := drawn_points[0].distance_to(drawn_points[-1]) / drawn_diagonal
+	# For closed shapes a drawing that goes past its start is cut where the loop closes
+	var closed_points := trim_closing_overshoot(drawn_points)
 
-	# Open version for lines and zigzags, loop version for closed shapes
-	var drawn_open := normalize_shape(resample(drawn_points, NUM_POINTS))
-	var drawn_closed := normalize_shape(resample_closed(drawn_points, NUM_POINTS))
+	# How far the end is from the start compared to the drawing size
+	var endpoint_gap_ratio := closed_points[0].distance_to(closed_points[-1]) / drawn_diagonal
+
+	# The prepared versions of the drawing, made once and shared between templates
+	var prepared := {}
+	var best_ratio := INF
 
 	for template in templates:
 		if template.points.size() != NUM_POINTS:
@@ -200,22 +236,29 @@ static func recognize_scored(
 		# A half drawn loop shouldn't count as a finished closed shape
 		if template.is_closed_shape and endpoint_gap_ratio > closed_gap_tolerance:
 			continue
-		
-		# Uses the difficulty scaler to make some shapes harder to pass the threshold
-		# used for stuff like hearts being passed when drawing a circle
-		var drawn: Array[Vector2] = drawn_closed if template.is_closed_shape else drawn_open
-		var raw_score := score_template(drawn, template)
-		var adjusted_score := raw_score * template.difficulty_scaler
-		result["scores"][template.gesture_name] = adjusted_score
-		
-		if adjusted_score < result["score"]:
-			result["score"] = adjusted_score
+
+		var limit := template.max_score if template.max_score > 0.0 else score_threshold
+		var score := INF
+
+		# 0 steps = only the drawing as it is, more steps also try it turned a bit
+		var steps := int(template.rotation_tolerance_deg / ROTATION_STEP_DEG)
+		for step in range(-steps, steps + 1):
+			var key := "%s_%d" % [template.is_closed_shape, step]
+			if not prepared.has(key):
+				var source := closed_points if template.is_closed_shape else drawn_points
+				prepared[key] = prepare_drawing(source, template.is_closed_shape, deg_to_rad(step * ROTATION_STEP_DEG))
+			var drawn: Array[Vector2] = prepared[key]
+			# 1.5x the limit: far enough over it to still report a near miss, fast enough to be cheap
+			score = minf(score, score_template(drawn, template, minf(score, limit * 1.5)))
+
+		result["scores"][template.gesture_name] = score
+		if score / limit < best_ratio:
+			best_ratio = score / limit
 			result["closest"] = template.gesture_name
-			
-		
-	if result["score"] <= (score_threshold):
+			result["score"] = score
+
+	if best_ratio <= 1.0:
 		result["name"] = result["closest"]
-		print(result["closest"])
 
 	return result
 

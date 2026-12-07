@@ -1,10 +1,13 @@
-[gd_scene format=3 uid="uid://btv31oh1flaku"]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://entities/enemies/enemy.tscn" id="1_enemy"]
-[ext_resource type="Texture2D" uid="uid://jie6w6ka54ha" path="res://Assets/Temp/ghost_ENEMY.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://Assets/Temp/ghost_ENEMY.png" id="2_tex"]
 
-[node name="Ghost" unique_id=1654229543 instance=ExtResource("1_enemy")]
+[node name="Ghost" instance=ExtResource("1_enemy")]
 display_name = "Ghost"
+max_health = 30.0
+max_speed = 38.0
+contact_damage = 8.0
 
 [node name="Sprite2D" parent="." index="0"]
 texture = ExtResource("2_tex")

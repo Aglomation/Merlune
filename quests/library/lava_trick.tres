@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://quests/quest_data.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = "lava_trick"
+title = "Hot Feet"
+description = "The Old Owl wants to see you set the floor on fire. Cast Lava three times."
+objective = 1
+target = "Lava"
+amount = 3
+objective_text = "Cast Lava"
+reward_max_health = 10.0
+reward_flag = "owl_impressed"

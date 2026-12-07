@@ -39,12 +39,15 @@ func react(attack: Attack):
 		attack.status = ""
 		statuses.erase("wet")
 		reaction.emit("Steam!", Color(0.85, 0.92, 1))
+		GameHandler.element_reaction.emit("Steam!")
 	elif attack.element == Attack.Element.WATER && statuses.has("burning"):
 		statuses.erase("burning")
 		reaction.emit("Doused", Color(0.5, 0.8, 1))
+		GameHandler.element_reaction.emit("Doused")
 	elif attack.element == Attack.Element.LIGHTNING && statuses.has("wet"):
 		attack.attack_damage *= SHOCK_DAMAGE_MULTIPLIER
 		reaction.emit("Shocked!", Color(1, 0.95, 0.4))
+		GameHandler.element_reaction.emit("Shocked!")
 
 	if attack.status != "":
 		# a new application only refreshes the timer if it lasts longer

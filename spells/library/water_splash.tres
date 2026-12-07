@@ -19,3 +19,6 @@ lifetime = 1.4
 radius = 22.0
 status = "wet"
 status_time = 5.0
+light_radius = 42.0
+light_energy = 0.7
+light_flicker = 0.1

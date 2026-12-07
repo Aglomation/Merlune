@@ -16,6 +16,8 @@ var element: Element = Element.NONE
 ## Name of a status to apply ("burning", "wet") or "" for none.
 var status: String = ""
 var status_time: float = 0.0
+## False for damage that shouldn't give the target invulnerability frames afterwards (standing in lava).
+var causes_invulnerability: bool = true
 
 static func element_color(element_type) -> Color:
 	match element_type:

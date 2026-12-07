@@ -5,6 +5,8 @@
 [ext_resource type="Script" path="res://combat/status_component.gd" id="3_status"]
 [ext_resource type="Script" path="res://combat/hitbox_component.gd" id="4_hitbox"]
 
+[ext_resource type="Script" path="res://lighting/glow_light.gd" id="5_glow"]
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 6.0
 
@@ -48,3 +50,8 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
 shape = SubResource("CircleShape2D_contact")
+
+[node name="Glow" type="PointLight2D" parent="."]
+script = ExtResource("5_glow")
+radius = 42.0
+base_energy = 0.6

@@ -1,0 +1,183 @@
+{
+  "talks": [
+    {
+      "if": [
+        "quest:ghost_hunt completed"
+      ],
+      "pages": [
+        {
+          "say": "Eight ghosts. Hoo. I felt each one go quiet."
+        },
+        {
+          "say": "Take this. A little of my strength, and a bit more besides."
+        }
+      ],
+      "do": [
+        "claim_quest:ghost_hunt"
+      ]
+    },
+    {
+      "if": [
+        "quest:lava_trick completed"
+      ],
+      "pages": [
+        {
+          "say": "Hot feet, hot head. You're an odd little cat, and I like it."
+        },
+        {
+          "say": "Another piece of my strength. Carry it well."
+        }
+      ],
+      "do": [
+        "claim_quest:lava_trick"
+      ]
+    },
+    {
+      "if": [
+        "!flag:met_owl"
+      ],
+      "pages": [
+        {
+          "say": "Hoo. A cat who draws on the air. I have not seen that in a long time."
+        },
+        {
+          "say": "I am old, and my wings are tired. The ghosts have grown bold. Thin them out, and I will reward you.",
+          "choices": [
+            {
+              "text": "Eight ghosts? Fine.",
+              "do": [
+                "start_quest:ghost_hunt"
+              ],
+              "reply": "Hoo. Come back when it is done."
+            },
+            {
+              "text": "Not now.",
+              "reply": "The offer will stand. I am not going anywhere."
+            }
+          ]
+        }
+      ],
+      "do": [
+        "set_flag:met_owl"
+      ]
+    },
+    {
+      "if": [
+        "quest:ghost_hunt inactive"
+      ],
+      "pages": [
+        {
+          "say": "Will you thin out the ghosts for me? Eight should do.",
+          "choices": [
+            {
+              "text": "I'll do it.",
+              "do": [
+                "start_quest:ghost_hunt"
+              ],
+              "reply": "Hoo. Good."
+            },
+            {
+              "text": "Later.",
+              "reply": "Hoo. Later, then."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "if": [
+        "quest:ghost_hunt active"
+      ],
+      "pages": [
+        {
+          "say": [
+            "Ghosts defeated: {progress:ghost_hunt}. Keep going.",
+            "{progress:ghost_hunt}. The night is long, little cat."
+          ]
+        }
+      ]
+    },
+    {
+      "if": [
+        "quest:ghost_hunt claimed",
+        "quest:lava_trick inactive"
+      ],
+      "pages": [
+        {
+          "say": "You have proven yourself. I have another task, if you want it."
+        },
+        {
+          "say": "Show me you can burn the ground itself. Cast Lava three times.",
+          "choices": [
+            {
+              "text": "Hot feet. Got it.",
+              "do": [
+                "start_quest:lava_trick"
+              ],
+              "reply": "Careful where you stand. It burns friend and foe alike."
+            },
+            {
+              "text": "Maybe another time.",
+              "reply": "Hoo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "if": [
+        "quest:lava_trick active"
+      ],
+      "pages": [
+        {
+          "say": "Lava: {progress:lava_trick}. Do not stand in it. I mean it."
+        }
+      ]
+    },
+    {
+      "if": [
+        "quests_claimed >= 2",
+        "flag:owl_impressed"
+      ],
+      "pages": [
+        {
+          "say": "I have nothing more to ask of you. You carry more of me than I carry myself."
+        },
+        {
+          "say": "Go on. The ghosts will not thin themselves."
+        }
+      ]
+    },
+    {
+      "if": [
+        "hp_percent < 30"
+      ],
+      "pages": [
+        {
+          "say": "You look half dead, little cat. Draw a heart before you speak to me."
+        }
+      ]
+    },
+    {
+      "if": [
+        "kills >= 15"
+      ],
+      "pages": [
+        {
+          "say": "{kills} ghosts this run. Hoo. Even I am a little afraid of you."
+        }
+      ]
+    },
+    {
+      "pages": [
+        {
+          "say": [
+            "Hoo.",
+            "The moon is bright tonight.",
+            "I have watched this place for a hundred years."
+          ]
+        }
+      ]
+    }
+  ]
+}

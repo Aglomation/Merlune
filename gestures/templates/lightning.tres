@@ -7,3 +7,5 @@ script = ExtResource("1_gesture")
 gesture_name = "Lightning"
 points = Array[Vector2]([Vector2(0, 50), Vector2(100, 50)])
 spell_color = Color(1, 0.95, 0.4, 1)
+max_score = 0.08
+rotation_tolerance_deg = 90.0

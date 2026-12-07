@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://quests/quest_data.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = "steam_lesson"
+title = "Steam Lesson"
+description = "Biscuit wants you to make Steam three times: hit an enemy with water, then with fire before it dries."
+objective = 2
+target = "Steam!"
+amount = 3
+objective_text = "Make Steam"
+reward_heal = 40.0

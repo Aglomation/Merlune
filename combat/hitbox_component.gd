@@ -23,7 +23,7 @@ func damage(attack: Attack):
 	if health_component:
 		health_component.damage(attack)
 
-	if invulnerable_time > 0:
+	if invulnerable_time > 0 && attack.causes_invulnerability:
 		invulnerable = true
 		await get_tree().create_timer(invulnerable_time).timeout
 		invulnerable = false

@@ -18,11 +18,16 @@ class_name Enemy
 @export var bob_height: float = 2.0
 ## Colour of the sprite. Phantoms use a dark purple.
 @export var base_tint: Color = Color(1, 1, 1)
+## The soft light around the enemy, so it can be seen in the dark.
+@export var glow_color: Color = Color(0.7, 0.85, 1.0)
+@export var glow_radius: float = 42.0
+@export var glow_energy: float = 0.6
 
 @onready var sprite = $Sprite2D
 @onready var health = $Health
 @onready var status = $Status
 @onready var hitbox = $Hitbox
+@onready var glow = $Glow
 
 var player: Node2D
 var is_stunned: bool = false
@@ -38,6 +43,9 @@ func _ready() -> void:
 	status.burn_tick.connect(_on_burn_tick)
 	status.reaction.connect(_on_reaction)
 	sprite.self_modulate = base_tint
+	glow.color = glow_color
+	glow.radius = glow_radius
+	glow.base_energy = glow_energy
 	# random start so the enemies don't all float up and down in sync
 	bob_time = randf() * TAU
 
@@ -121,7 +129,8 @@ func death():
 	status.set_process(false)
 	# can't be hit anymore while fading out
 	hitbox.set_deferred("monitorable", false)
-	GameHandler.enemy_died.emit(global_position)
+	GameHandler.enemy_died.emit(display_name, global_position)
+	glow.fade_out(0.25)
 	VFX.burst(global_position, Color(0.85, 0.92, 1), 18, 70.0)
 	var tween = create_tween()
 	tween.tween_property(sprite, "modulate:a", 0.0, 0.25)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="QuestData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://quests/quest_data.gd" id="1_quest"]
+
+[resource]
+script = ExtResource("1_quest")
+id = "ghost_hunt"
+title = "Ghost Hunt"
+description = "The Old Owl wants eight ghosts gone."
+objective = 0
+target = "Ghost"
+amount = 8
+objective_text = "Defeat Ghosts"
+reward_max_health = 10.0
+reward_heal = 20.0

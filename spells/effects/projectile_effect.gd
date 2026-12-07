@@ -19,6 +19,7 @@ func on_setup():
 		direction = Vector2.RIGHT
 	rotation = direction.angle()
 	add_particle_trail()
+	add_light()
 
 func _physics_process(delta: float) -> void:
 	if data == null || finished:
@@ -29,6 +30,7 @@ func _physics_process(delta: float) -> void:
 	if time_alive >= data.lifetime:
 		finished = true
 		VFX.burst(global_position, data.color, 6, 40.0)
+		flash_light(global_position, 1.0, 0.2)
 		queue_free()
 
 func _draw() -> void:
@@ -55,6 +57,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if enemies_hit > data.pierce:
 		finished = true
 		VFX.burst(global_position, data.color, 16, 110.0)
+		# a bigger, brighter flash than the light the projectile had
+		flash_light(global_position, 1.8, 0.35)
 		queue_free()
 
 ## Half damage to every other enemy near the impact.

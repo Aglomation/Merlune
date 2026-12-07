@@ -1,0 +1,161 @@
+{
+  "talks": [
+    {
+      "if": [
+        "quest:steam_lesson completed"
+      ],
+      "pages": [
+        {
+          "say": "Heh... did you see that cloud? That's Steam. Hits almost twice as hard as it looks."
+        },
+        {
+          "say": "Here, hold still. I'll patch you up. Don't ask where I learned that."
+        }
+      ],
+      "do": [
+        "claim_quest:steam_lesson"
+      ]
+    },
+    {
+      "if": [
+        "!flag:met_dog"
+      ],
+      "pages": [
+        {
+          "say": "Hrrgh... a cat? Out here? Don't mind the bandages. You should see the other guy."
+        },
+        {
+          "say": "I'm Biscuit. I've been dodging those ghosts for longer than I want to say."
+        },
+        {
+          "say": "You look like you can handle yourself. Want some advice?",
+          "choices": [
+            {
+              "text": "Sure.",
+              "reply": "Smart cat. Come find me whenever you need a tip."
+            },
+            {
+              "text": "I'm fine.",
+              "reply": "Heh. They all say that. Until the third time."
+            }
+          ]
+        }
+      ],
+      "do": [
+        "set_flag:met_dog"
+      ]
+    },
+    {
+      "if": [
+        "quest:steam_lesson inactive",
+        "!flag:dog_declined"
+      ],
+      "pages": [
+        {
+          "say": "Listen. Water makes ghosts slow and soggy. Hit a soggy ghost with fire and... well, try it."
+        },
+        {
+          "say": "Make Steam three times and I'll patch you up. Deal?",
+          "choices": [
+            {
+              "text": "Deal.",
+              "do": [
+                "start_quest:steam_lesson"
+              ],
+              "reply": "Water first, then fire. Draw the star while it's still wet."
+            },
+            {
+              "text": "Maybe later.",
+              "do": [
+                "set_flag:dog_declined"
+              ],
+              "reply": "Suit yourself."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "if": [
+        "deaths >= 6"
+      ],
+      "pages": [
+        {
+          "say": "{deaths} times... Cats are supposed to have nine lives, not use them all in one afternoon."
+        },
+        {
+          "say": "Real advice: don't rush. Hold the right button, the world slows down, and you can draw properly."
+        }
+      ]
+    },
+    {
+      "if": [
+        "deaths >= 3"
+      ],
+      "pages": [
+        {
+          "say": [
+            "Back again? That's {deaths} times now. Don't let them surround you.",
+            "You've died {deaths} times. Try lightning on a line of ghosts, it hits all of them.",
+            "{deaths} deaths. Wet ghosts are slow ghosts. Just saying."
+          ]
+        }
+      ]
+    },
+    {
+      "if": [
+        "quest:steam_lesson active"
+      ],
+      "pages": [
+        {
+          "say": "Steam: {progress:steam_lesson}. Water first, then fire. You've got this."
+        }
+      ]
+    },
+    {
+      "if": [
+        "quest:steam_lesson inactive",
+        "flag:dog_declined"
+      ],
+      "pages": [
+        {
+          "say": "Changed your mind about the Steam trick?",
+          "choices": [
+            {
+              "text": "Yes, show me.",
+              "do": [
+                "start_quest:steam_lesson"
+              ],
+              "reply": "Water first, then fire."
+            },
+            {
+              "text": "No.",
+              "reply": "Hmph."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "if": [
+        "hp_percent < 40"
+      ],
+      "pages": [
+        {
+          "say": "You're bleeding on my nice patch of grass. Draw a heart, cat."
+        }
+      ]
+    },
+    {
+      "pages": [
+        {
+          "say": [
+            "Stay sharp.",
+            "Ghosts hate being wet. Just saying.",
+            "*sniff sniff* ...Something's coming."
+          ]
+        }
+      ]
+    }
+  ]
+}

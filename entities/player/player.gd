@@ -5,6 +5,8 @@ class_name Player
 ## Casting is done by the SpellCaster child, hit points by Health, burning/wet by Status.
 
 const SPEED = 105.0
+const NORMAL_GLOW_ENERGY = 0.8
+const FOCUS_GLOW_ENERGY = 1.3
 
 @onready var sprite = $Sprite2D
 @onready var health = $Health
@@ -12,12 +14,16 @@ const SPEED = 105.0
 @onready var hitbox = $Hitbox
 @onready var spell_caster = $SpellCaster
 @onready var camera = $Camera2D
+@onready var glow = $Glow
 
+## Main turns this off while a level is changing.
+var controls_enabled: bool = true
 var knockback: Vector2 = Vector2.ZERO
+var glow_tween: Tween
 var flash_tween: Tween
 var walk_time: float = 0.0
 var screen_shake: float = 0.0
-## The player can't walk outside this. Set by world/game.gd from the size of the map.
+## The player can't walk outside this. Set by main/main.gd from the size of the level.
 var world_bounds: Rect2 = Rect2()
 
 func _ready() -> void:
@@ -32,7 +38,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var direction = Input.get_vector("left", "right", "up", "down")
-	if health.dead:
+	if health.dead || !controls_enabled:
 		direction = Vector2.ZERO
 
 	velocity = direction * SPEED * status.speed_multiplier() + knockback
@@ -73,6 +79,32 @@ func update_camera_shake(delta: float):
 	else:
 		camera.offset = Vector2.ZERO
 
+## The glow around the player gets brighter while you are in slow motion (CastingController calls this),
+## so you can see what you are doing even though the world gets darker.
+func set_focus_glow(on: bool):
+	if glow_tween:
+		glow_tween.kill()
+	glow_tween = create_tween().set_ignore_time_scale(true)
+	glow_tween.tween_property(glow, "base_energy", FOCUS_GLOW_ENERGY if on else NORMAL_GLOW_ENERGY, 0.15)
+
+## The camera jumps to the player instead of sliding there. Used after the player was moved to a
+## new level. (The smoothing has to be off for a frame for that to work.)
+func snap_camera():
+	camera.position_smoothing_enabled = false
+	camera.make_current()
+	await get_tree().process_frame
+	camera.position_smoothing_enabled = true
+
+## Brings the player back after dying (Main calls it before moving them to the respawn level).
+func revive():
+	health.dead = false
+	health.health = health.max_health
+	health.health_changed.emit()
+	status.clear()
+	knockback = Vector2.ZERO
+	sprite.modulate = Color(1, 1, 1, 1)
+	set_process(true)
+
 func set_world_bounds(rect: Rect2):
 	world_bounds = rect
 	camera.limit_left = int(rect.position.x)
@@ -95,6 +127,13 @@ func death():
 	var tween = create_tween()
 	tween.tween_property(sprite, "modulate:a", 0.0, 0.8)
 	GameHandler.player_died.emit()
+
+## Used by quest rewards. Raises the maximum and fills in the same amount.
+func increase_max_health(amount):
+	health.max_health += amount
+	health.health += amount
+	health.health_changed.emit()
+	VFX.floating_text(global_position + Vector2(0, -16), "Max HP +%d" % roundi(amount), Color(1, 0.85, 0.3), 11)
 
 ## Used by the heal spell (see spells/effects/self_effect.gd).
 func heal(amount):

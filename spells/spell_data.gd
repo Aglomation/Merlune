@@ -43,6 +43,13 @@ class_name SpellData
 @export var beam_length: float = 220.0
 @export var beam_width: float = 12.0
 
+@export_category("Light")
+## How far the spell lights up its surroundings, in pixels. 0 = no light.
+@export var light_radius: float = 0.0
+@export var light_energy: float = 1.0
+## 0 = steady, higher = flickers (fire 0.25, lightning 0.5)
+@export_range(0.0, 1.0) var light_flicker: float = 0.0
+
 @export_category("Status")
 ## "burning" or "wet", empty for none. See status_component.gd.
 @export var status: String = ""

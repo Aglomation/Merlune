@@ -19,3 +19,6 @@ tick_interval = 0.5
 self_damage_scale = 0.4
 status = "burning"
 status_time = 2.0
+light_radius = 70.0
+light_energy = 1.0
+light_flicker = 0.3

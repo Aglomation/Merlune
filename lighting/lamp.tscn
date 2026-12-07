@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://lighting/glow_light.gd" id="1_glow"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="2_icon"]
+
+[node name="Lamp" type="Node2D"]
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.12, 0.12)
+texture = ExtResource("2_icon")
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -2)
+script = ExtResource("1_glow")
+color = Color(1, 0.82, 0.55, 1)
+radius = 120.0
+base_energy = 1.0
+flicker = 0.06
+flicker_speed = 6.0

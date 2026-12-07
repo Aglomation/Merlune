@@ -12,5 +12,6 @@ func on_setup():
 	if data.radius > 0:
 		ring_radius = data.radius
 	VFX.ring(global_position, ring_radius, data.color, 0.5)
+	flash_light(global_position, 1.0, 0.6)
 	VFX.burst(global_position, data.color, 14, 28.0, true)
 	queue_free()

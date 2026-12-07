@@ -19,6 +19,7 @@ offset_top = 8.0
 offset_right = 118.0
 offset_bottom = 17.0
 mouse_filter = 2
+step = 0.1
 value = 100.0
 show_percentage = false
 
@@ -33,6 +34,30 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 9
 text = "HP"
+
+[node name="FocusBar" type="ProgressBar" parent="."]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 38.0
+offset_right = 118.0
+offset_bottom = 44.0
+mouse_filter = 2
+step = 0.1
+value = 100.0
+show_percentage = false
+
+[node name="FocusLabel" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 0
+offset_left = 122.0
+offset_top = 33.0
+offset_right = 170.0
+offset_bottom = 47.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "FOCUS"
 
 [node name="Stats" type="Label" parent="."]
 layout_mode = 1
@@ -72,7 +97,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = -42.0
+offset_top = -66.0
 offset_right = 260.0
 offset_bottom = -6.0
 grow_vertical = 0
@@ -81,8 +106,10 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 8
 text = "WASD: move
-Hold right click: aim + slow time
-Left click and drag: draw a spell"
+F: talk
+Hold right click: aim + slow time (focus)
+Left click and drag: draw a spell
+Esc: cancel the drawing"
 
 [node name="Spells" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -124,3 +151,21 @@ theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="QuestList" type="RichTextLabel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -240.0
+offset_top = 38.0
+offset_right = -8.0
+offset_bottom = 110.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/normal_font_size = 9
+fit_content = true
+scroll_active = false

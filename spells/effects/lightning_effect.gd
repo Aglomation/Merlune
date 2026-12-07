@@ -9,6 +9,8 @@ const ZIGZAG_STEP = 14.0
 ## How far the zigzag can stray from the straight line.
 const ZIGZAG_STRENGTH = 6.0
 const FLICKER_INTERVAL = 0.05
+## Distance between the lights along the bolt.
+const BOLT_LIGHT_SPACING = 70.0
 
 var time_alive: float = 0.0
 var time_until_flicker: float = 0.0
@@ -25,6 +27,21 @@ func on_setup():
 	damage_enemies_on_line()
 	make_zigzag()
 	VFX.burst(global_position + bolt_end, data.color, 8, 60.0)
+	add_bolt_lights()
+
+## The bolt lights up the ground along its whole length: a light every BOLT_LIGHT_SPACING pixels,
+## all of them flickering and fading out together with the bolt.
+func add_bolt_lights():
+	if data.light_radius <= 0.0:
+		return
+	var count = max(int(bolt_end.length() / BOLT_LIGHT_SPACING), 1)
+	for i in range(count + 1):
+		var new_light = add_light(bolt_end * (float(i) / count))
+		new_light.flicker = max(data.light_flicker, 0.4)
+		new_light.flicker_speed = 40.0
+		new_light.fade_out(data.lifetime)
+	# the brightest flash is where it ends
+	flash_light(global_position + bolt_end, 1.4, data.lifetime * 1.5)
 
 func damage_enemies_on_line():
 	var line_start = global_position

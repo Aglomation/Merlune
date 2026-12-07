@@ -17,3 +17,6 @@ knockback = 50.0
 lifetime = 0.2
 beam_length = 220.0
 beam_width = 12.0
+light_radius = 90.0
+light_energy = 2.0
+light_flicker = 0.5

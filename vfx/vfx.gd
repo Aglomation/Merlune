@@ -1,11 +1,16 @@
 class_name VFX
 
-## Helpers for particles, rings and floating numbers. Everything is added to the current
-## scene (not to whoever called it) so it keeps playing after that node is freed,
-## for example after a fireball explodes.
+## Helpers for particles, rings and floating numbers. Everything is added to the Overlay layer
+## of Main (not to whoever called it) so it keeps playing after that node is freed, for example
+## after a fireball explodes. The Overlay layer follows the camera but is not affected by the
+## ambient light, so sparks and damage numbers stay bright even in a dark level.
 
 static func current_scene():
-	return Engine.get_main_loop().current_scene
+	var tree = Engine.get_main_loop()
+	var overlay = tree.get_first_node_in_group("Overlay")
+	if overlay:
+		return overlay
+	return tree.current_scene
 
 ## Particles flying out in all directions. `rising` makes them float upwards instead (heal).
 static func burst(position: Vector2, color: Color, amount: int = 14, speed: float = 90.0, rising: bool = false):

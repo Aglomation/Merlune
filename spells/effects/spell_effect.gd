@@ -7,6 +7,8 @@ class_name SpellEffect
 ##
 ## Existing effects:  projectile_effect, zone_effect, self_effect, lightning_effect
 
+## The light that belongs to this spell (see add_light()). Null if the spell has no light.
+var light: GlowLight
 var data: SpellData
 var caster: Node2D
 var target_position: Vector2
@@ -28,3 +30,24 @@ func enemies_near(center: Vector2, radius: float):
 		if enemy.global_position.distance_to(center) <= radius:
 			found.append(enemy)
 	return found
+
+## Adds a light to this effect, using the Light settings of the SpellData. It follows the effect.
+## Does nothing if the spell has no light_radius.
+func add_light(at: Vector2 = Vector2.ZERO):
+	if data.light_radius <= 0.0:
+		return null
+	var new_light = GlowLight.new()
+	new_light.color = data.color.lightened(0.25)
+	new_light.radius = data.light_radius
+	new_light.base_energy = data.light_energy
+	new_light.flicker = data.light_flicker
+	new_light.position = at
+	add_child(new_light)
+	light = new_light
+	return new_light
+
+## A short flash of light where the effect is (explosion, impact). Stays after the effect is gone.
+func flash_light(at: Vector2, size: float = 1.6, duration: float = 0.3):
+	if data.light_radius <= 0.0:
+		return
+	Lighting.flash(at, data.color.lightened(0.25), data.light_radius * size, data.light_energy * size, duration)

@@ -1,0 +1,14 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://npcs/npc.tscn" id="1_npc"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="2_texture"]
+[ext_resource type="JSON" path="res://npcs/conversations/dog.json" id="3_dialogue"]
+
+[node name="Dog" instance=ExtResource("1_npc")]
+npc_id = "dog"
+npc_name = "Biscuit"
+dialogue_file = ExtResource("3_dialogue")
+
+[node name="Sprite2D" parent="." index="0"]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_texture")

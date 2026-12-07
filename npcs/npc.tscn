@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://npcs/npc.gd" id="1_npc"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 6.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_zone"]
+radius = 32.0
+
+[node name="NPC" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_npc")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 8)
+shape = SubResource("CircleShape2D_body")
+
+[node name="TalkZone" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TalkZone"]
+shape = SubResource("CircleShape2D_zone")
+
+[node name="Prompt" type="Label" parent="."]
+z_index = 100
+modulate = Color(1.7, 1.7, 1.7, 1)
+offset_left = -50.0
+offset_top = -38.0
+offset_right = 50.0
+offset_bottom = -24.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "[F]"
+horizontal_alignment = 1

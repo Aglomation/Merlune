@@ -22,7 +22,7 @@ spells/
    - `effect_scene` (which file in `effects/` to use)
    - the numbers (damage, speed, radius, `recast_delay`...)
 3. Add the new .tres to `spells` on the SpellCaster node in `entities/player/player.tscn`.
-4. Add the gesture .tres to `gesture_templates` on `UI/GestureCanvas` in `world/main.tscn`.
+4. Add the gesture .tres to `gesture_templates` on `UI/GestureCanvas` in `main/main.tscn`.
 
 ## Make a new kind of effect
 1. Duplicate a scene + script in `effects/` and extend `SpellEffect`.
@@ -33,4 +33,6 @@ spells/
 - `recast_delay` is in real seconds (not slow motion). It stops strong spells being spammed.
 - Elements react with each other in `combat/status_component.gd`
   (water then fire = Steam!, water then lightning = Shocked!, water puts out burning).
+- A spell can give light: the Light section of its SpellData (`light_radius`, `light_energy`, `light_flicker`).
+  See lighting/README.md.
 - `self_damage_scale` on a zone is how much of its damage you take yourself (lava = 0.4).

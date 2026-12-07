@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GestureTemplate" format=3]
+
+[ext_resource type="Script" path="res://gestures/gesture_template.gd" id="1_gesture"]
+
+[resource]
+script = ExtResource("1_gesture")
+gesture_name = "Wave"
+points = Array[Vector2]([Vector2(0, 0), Vector2(3.33, 3.12), Vector2(6.67, 6.1), Vector2(10, 8.82), Vector2(13.33, 11.15), Vector2(16.67, 12.99), Vector2(20, 14.27), Vector2(23.33, 14.92), Vector2(26.67, 14.92), Vector2(30, 14.27), Vector2(33.33, 12.99), Vector2(36.67, 11.15), Vector2(40, 8.82), Vector2(43.33, 6.1), Vector2(46.67, 3.12), Vector2(50, 0), Vector2(53.33, -3.12), Vector2(56.67, -6.1), Vector2(60, -8.82), Vector2(63.33, -11.15), Vector2(66.67, -12.99), Vector2(70, -14.27), Vector2(73.33, -14.92), Vector2(76.67, -14.92), Vector2(80, -14.27), Vector2(83.33, -12.99), Vector2(86.67, -11.15), Vector2(90, -8.82), Vector2(93.33, -6.1), Vector2(96.67, -3.12), Vector2(100, -0)])
+spell_color = Color(0.6, 0.6, 0.65, 1)
+max_score = 0.1
