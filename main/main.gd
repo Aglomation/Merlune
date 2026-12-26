@@ -21,8 +21,8 @@ class_name Main
 @export_file("*.tscn") var respawn_level: String = "res://levels/hub.tscn"
 @export var respawn_spawn: String = "start"
 @export var death_screen_time: float = 2.4
-## The player and enemies are kept this far from the edge of a map.
-@export var map_margin: float = 10.0
+## How far past the edge of the map the camera may go, so you see a bit of the darkness around it.
+@export var camera_margin: float = 32.0
 
 @onready var world = $World
 @onready var player = $Player
@@ -106,7 +106,7 @@ func load_new_level(level_scene: PackedScene, spawn_name: String):
 	player.reparent(current_level.entities, false)
 	player.show()
 	player.global_position = current_level.get_spawn_position(spawn_name)
-	player.set_world_bounds(current_level.get_world_rect().grow(-map_margin))
+	player.set_camera_limits(current_level.get_world_rect().grow(camera_margin))
 	player.snap_camera()
 
 	# the screen is black right now, so the new brightness can be set at once

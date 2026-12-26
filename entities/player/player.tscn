@@ -1,19 +1,18 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://bqjw0f2y52wt8"]
 
-[ext_resource type="Script" path="res://entities/player/player.gd" id="1_player"]
-[ext_resource type="Texture2D" path="res://Assets/Temp/Merlune.png" id="2_texture"]
-[ext_resource type="Script" path="res://combat/health_component.gd" id="3_health"]
-[ext_resource type="Script" path="res://combat/status_component.gd" id="4_status"]
-[ext_resource type="Script" path="res://combat/hitbox_component.gd" id="5_hitbox"]
-[ext_resource type="Script" path="res://spells/spell_caster.gd" id="6_caster"]
-[ext_resource type="Script" path="res://spells/spell_data.gd" id="7_data"]
-[ext_resource type="Resource" path="res://spells/library/fireball.tres" id="8_fireball"]
+[ext_resource type="Script" uid="uid://bwrp16dss6q85" path="res://entities/player/player.gd" id="1_player"]
+[ext_resource type="Texture2D" uid="uid://cvx8ak5ovk78k" path="res://Assets/Temp/Merlune.png" id="2_texture"]
+[ext_resource type="Script" uid="uid://7ifp4jmfxa2u" path="res://combat/health_component.gd" id="3_health"]
+[ext_resource type="Script" uid="uid://bvl0hntwesflr" path="res://combat/status_component.gd" id="4_status"]
+[ext_resource type="Script" uid="uid://3mfn84oafdkp" path="res://combat/hitbox_component.gd" id="5_hitbox"]
+[ext_resource type="Script" uid="uid://bfw1w8baxtls8" path="res://spells/spell_caster.gd" id="6_caster"]
+[ext_resource type="Script" uid="uid://dua8cb66hkxap" path="res://spells/spell_data.gd" id="7_data"]
+[ext_resource type="Resource" uid="uid://cbin2vrd06cio" path="res://spells/library/fireball.tres" id="8_fireball"]
 [ext_resource type="Resource" path="res://spells/library/water_splash.tres" id="9_water"]
 [ext_resource type="Resource" path="res://spells/library/heal.tres" id="10_heal"]
-[ext_resource type="Resource" path="res://spells/library/lava.tres" id="11_lava"]
+[ext_resource type="Resource" uid="uid://baqpsifbp4f07" path="res://spells/library/lava.tres" id="11_lava"]
 [ext_resource type="Resource" path="res://spells/library/lightning.tres" id="12_lightning"]
-
-[ext_resource type="Script" path="res://lighting/glow_light.gd" id="13_glow"]
+[ext_resource type="Script" uid="uid://dpbmgrlo2esu2" path="res://lighting/glow_light.gd" id="13_glow"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 6.0
@@ -21,28 +20,27 @@ radius = 6.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_hit"]
 radius = 7.0
 
-[node name="Player" type="CharacterBody2D"]
+[node name="Player" type="CharacterBody2D" unique_id=199605751]
 collision_layer = 2
-collision_mask = 1
 motion_mode = 1
 script = ExtResource("1_player")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=325641604]
 texture = ExtResource("2_texture")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1611583989]
 position = Vector2(0, 7)
 shape = SubResource("CircleShape2D_body")
 
-[node name="Health" type="Node" parent="."]
+[node name="Health" type="Node" parent="." unique_id=469112524]
 script = ExtResource("3_health")
 max_health = 100.0
 free_on_death = false
 
-[node name="Status" type="Node" parent="."]
+[node name="Status" type="Node" parent="." unique_id=953496570]
 script = ExtResource("4_status")
 
-[node name="Hitbox" type="Area2D" parent="." node_paths=PackedStringArray("health_component", "status_component")]
+[node name="Hitbox" type="Area2D" parent="." unique_id=1891730280 node_paths=PackedStringArray("health_component", "status_component")]
 collision_layer = 8
 collision_mask = 0
 script = ExtResource("5_hitbox")
@@ -50,22 +48,22 @@ health_component = NodePath("../Health")
 status_component = NodePath("../Status")
 invulnerable_time = 0.7
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1287380673]
 position = Vector2(0, 5)
 shape = SubResource("CircleShape2D_hit")
 
-[node name="Glow" type="PointLight2D" parent="."]
+[node name="Glow" type="PointLight2D" parent="." unique_id=608974639]
 position = Vector2(0, 4)
-script = ExtResource("13_glow")
 color = Color(1, 0.9, 0.72, 1)
+script = ExtResource("13_glow")
 radius = 96.0
 base_energy = 0.8
 
-[node name="SpellCaster" type="Node" parent="."]
+[node name="SpellCaster" type="Node" parent="." unique_id=1121888675]
 script = ExtResource("6_caster")
 spells = Array[ExtResource("7_data")]([ExtResource("8_fireball"), ExtResource("9_water"), ExtResource("10_heal"), ExtResource("11_lava"), ExtResource("12_lightning")])
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1877314847]
 limit_smoothed = true
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0

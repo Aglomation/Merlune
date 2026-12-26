@@ -1,0 +1,15 @@
+[gd_resource type="TileSet" format=3 uid="uid://dxtnoqu23jx5n"]
+
+[ext_resource type="Texture2D" uid="uid://bapy38haphy5p" path="res://Assets/Sheets/Sprite-0001.png" id="1_tiles"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ground"]
+texture = ExtResource("1_tiles")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+2:0/0/custom_data_0 = true
+
+[resource]
+custom_data_layer_0/name = "blocks_walking"
+custom_data_layer_0/type = 1
+sources/0 = SubResource("TileSetAtlasSource_ground")

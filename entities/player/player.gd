@@ -23,8 +23,6 @@ var glow_tween: Tween
 var flash_tween: Tween
 var walk_time: float = 0.0
 var screen_shake: float = 0.0
-## The player can't walk outside this. Set by main/main.gd from the size of the level.
-var world_bounds: Rect2 = Rect2()
 
 func _ready() -> void:
 	add_to_group("Player")
@@ -43,10 +41,8 @@ func _physics_process(delta: float) -> void:
 
 	velocity = direction * SPEED * status.speed_multiplier() + knockback
 	knockback = knockback.move_toward(Vector2.ZERO, 500 * delta)
+	# the level's walls (built from the painted map, see levels/level_grid.gd) keep the player inside
 	move_and_slide()
-
-	if world_bounds.has_area():
-		global_position = global_position.clamp(world_bounds.position, world_bounds.end)
 
 func _process(delta: float) -> void:
 	update_sprite(delta)
@@ -105,8 +101,8 @@ func revive():
 	sprite.modulate = Color(1, 1, 1, 1)
 	set_process(true)
 
-func set_world_bounds(rect: Rect2):
-	world_bounds = rect
+## The camera stops at the edges of this rectangle. Set by main/main.gd from the size of the level.
+func set_camera_limits(rect: Rect2):
 	camera.limit_left = int(rect.position.x)
 	camera.limit_top = int(rect.position.y)
 	camera.limit_right = int(rect.end.x)

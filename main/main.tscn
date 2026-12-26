@@ -1,55 +1,65 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene format=3 uid="uid://betnwsulyffsl"]
 
-[ext_resource type="Script" path="res://main/main.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
-[ext_resource type="Script" path="res://spells/casting_controller.gd" id="3_casting"]
+[ext_resource type="Script" uid="uid://ruaryw1ag7j4" path="res://main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://bqjw0f2y52wt8" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" uid="uid://fo840lrmoh2e" path="res://spells/casting_controller.gd" id="3_casting"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://dialogue/dialogue_box.tscn" id="5_dialogue"]
-[ext_resource type="Script" path="res://ui/aim_reticle.gd" id="6_reticle"]
-[ext_resource type="Script" path="res://gestures/gesture_canvas.gd" id="7_canvas"]
+[ext_resource type="Script" uid="uid://dcdqbdow4rj3a" path="res://ui/aim_reticle.gd" id="6_reticle"]
+[ext_resource type="Script" uid="uid://ltaa40n7dsud" path="res://gestures/gesture_canvas.gd" id="7_canvas"]
 [ext_resource type="PackedScene" path="res://main/transition.tscn" id="8_transition"]
-[ext_resource type="Script" path="res://gestures/gesture_template.gd" id="9_template"]
-[ext_resource type="Resource" path="res://gestures/templates/star.tres" id="10_star"]
+[ext_resource type="Script" uid="uid://kkrbx6fi7ni1" path="res://gestures/gesture_template.gd" id="9_template"]
+[ext_resource type="Resource" uid="uid://c763qi5qxru3w" path="res://gestures/templates/star.tres" id="10_star"]
 [ext_resource type="Resource" path="res://gestures/templates/water.tres" id="11_water"]
 [ext_resource type="Resource" path="res://gestures/templates/heart.tres" id="12_heart"]
-[ext_resource type="Resource" path="res://gestures/templates/lava.tres" id="13_lava"]
+[ext_resource type="Resource" uid="uid://bfnpysm5a4qxv" path="res://gestures/templates/lava.tres" id="13_lava"]
 [ext_resource type="Resource" path="res://gestures/templates/lightning.tres" id="14_lightning"]
-[ext_resource type="Resource" path="res://gestures/decoys/circle.tres" id="15_circle"]
+[ext_resource type="Resource" uid="uid://eg7ikd487yyv" path="res://gestures/decoys/circle.tres" id="15_circle"]
 [ext_resource type="Resource" path="res://gestures/decoys/square.tres" id="16_square"]
 [ext_resource type="Resource" path="res://gestures/decoys/triangle.tres" id="17_triangle"]
 [ext_resource type="Resource" path="res://gestures/decoys/arc.tres" id="18_arc"]
 [ext_resource type="Resource" path="res://gestures/decoys/wave.tres" id="19_wave"]
+[ext_resource type="Script" uid="uid://b6j3whe2hbu13" path="res://lighting/ambient_light.gd" id="20_ambient"]
+[ext_resource type="Resource" path="res://gestures/decoys/line.tres" id="21_line"]
+[ext_resource type="Shader" uid="uid://bktikloiyigjt" path="res://main/vignette.gdshader" id="22_re7it"]
+[ext_resource type="Resource" path="res://gestures/decoys/spiral.tres" id="22_spiral"]
 
-[ext_resource type="Script" path="res://lighting/ambient_light.gd" id="20_ambient"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jofbb"]
+shader = ExtResource("22_re7it")
+shader_parameter/alpha = 0.48
+shader_parameter/inner_radius = 0.0
+shader_parameter/outer_radius = 1.0
 
-[node name="Main" type="Node"]
+[node name="Main" type="Node" unique_id=1844772808]
 script = ExtResource("1_main")
 
-[node name="Ambient" type="CanvasModulate" parent="."]
+[node name="Ambient" type="CanvasModulate" parent="." unique_id=238908025]
 script = ExtResource("20_ambient")
 
-[node name="World" type="Node2D" parent="." groups=["World"]]
+[node name="World" type="Node2D" parent="." unique_id=1614974924 groups=["World"]]
 
-[node name="Player" parent="." instance=ExtResource("2_player")]
+[node name="Player" parent="." unique_id=1102621889 instance=ExtResource("2_player")]
 
-[node name="CastingController" type="Node" parent="."]
+[node name="CastingController" type="Node" parent="." unique_id=970342007]
 script = ExtResource("3_casting")
+target_lock_radius = 20.0
+target_slide_speed = 3.0
 
-[node name="Overlay" type="CanvasLayer" parent="." groups=["Overlay"]]
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=2112692966 groups=["Overlay"]]
 layer = 5
 follow_viewport_enabled = true
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1325407632]
 layer = 10
 
-[node name="HUD" parent="UI" instance=ExtResource("4_hud")]
+[node name="HUD" parent="UI" unique_id=1097945869 instance=ExtResource("4_hud")]
 
-[node name="DialogueBox" parent="UI" instance=ExtResource("5_dialogue")]
+[node name="DialogueBox" parent="UI" unique_id=384993524 instance=ExtResource("5_dialogue")]
 
-[node name="AimReticle" type="Node2D" parent="UI"]
+[node name="AimReticle" type="Node2D" parent="UI" unique_id=34643157]
 script = ExtResource("6_reticle")
 
-[node name="GestureCanvas" type="Control" parent="UI"]
+[node name="GestureCanvas" type="Control" parent="UI" unique_id=706776634]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -58,6 +68,15 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("7_canvas")
-gesture_templates = Array[ExtResource("9_template")]([ExtResource("10_star"), ExtResource("11_water"), ExtResource("12_heart"), ExtResource("13_lava"), ExtResource("14_lightning"), ExtResource("15_circle"), ExtResource("16_square"), ExtResource("17_triangle"), ExtResource("18_arc"), ExtResource("19_wave")])
+gesture_templates = Array[ExtResource("9_template")]([ExtResource("10_star"), ExtResource("11_water"), ExtResource("12_heart"), ExtResource("13_lava"), ExtResource("14_lightning"), ExtResource("15_circle"), ExtResource("16_square"), ExtResource("17_triangle"), ExtResource("18_arc"), ExtResource("19_wave"), ExtResource("21_line"), ExtResource("22_spiral")])
 
-[node name="Transition" parent="." instance=ExtResource("8_transition")]
+[node name="ColorRect" type="ColorRect" parent="UI" unique_id=1711525715]
+material = SubResource("ShaderMaterial_jofbb")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Transition" parent="." unique_id=1429767975 instance=ExtResource("8_transition")]

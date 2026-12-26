@@ -3,6 +3,8 @@ class_name EnemySpawner
 
 ## Spawns enemies just outside the screen, more and faster the longer you survive.
 ## The enemies are added to the parent of this node, so put it in the level's Entities node.
+## Enemies only spawn on walkable cells that the player can walk to (not in walls, water or on an
+## island), using the level's LevelGrid.
 
 @export var enemy_scenes: Array[PackedScene] = []
 ## Enemies placed close to the player when the run starts.
@@ -16,19 +18,21 @@ class_name EnemySpawner
 @export var min_spawn_distance: float = 380.0
 @export var max_spawn_distance: float = 480.0
 
-## Enemies are only placed inside this rectangle. Set by the level (arena_level.gd).
-var world_bounds: Rect2 = Rect2()
+## The level to spawn in. Set by start().
+var level: Level
 var player: Node2D
 var running: bool = false
 var time_until_spawn: float = 1.5
 var time_running: float = 0.0
 
-func start(player_to_chase):
+func start(player_to_chase, level_to_spawn_in: Level):
 	player = player_to_chase
+	level = level_to_spawn_in
 	running = true
 	for i in start_count:
-		var offset = Vector2.from_angle(randf() * TAU) * randf_range(120.0, 200.0)
-		spawn_enemy_at(clamp_to_world(player.global_position + offset))
+		var point = level.grid.random_point_near(player.global_position, 120.0, 200.0)
+		if point != null:
+			spawn_enemy_at(point)
 
 func stop():
 	running = false
@@ -37,9 +41,9 @@ func _process(delta: float) -> void:
 	if !running || !is_instance_valid(player):
 		return
 	time_running += delta
-	var level = int(time_running / seconds_per_difficulty_level)
-	var max_alive = min(starting_max_alive + level, absolute_max_alive)
-	var interval = max(starting_spawn_interval * pow(0.9, level), fastest_spawn_interval)
+	var difficulty = int(time_running / seconds_per_difficulty_level)
+	var max_alive = min(starting_max_alive + difficulty, absolute_max_alive)
+	var interval = max(starting_spawn_interval * pow(0.9, difficulty), fastest_spawn_interval)
 
 	time_until_spawn -= delta
 	if time_until_spawn > 0:
@@ -60,18 +64,18 @@ func spawn_enemy_at(position: Vector2):
 	enemy.global_position = position
 	VFX.burst(position, Color(0.7, 0.5, 1), 12, 60.0)
 
-## A random point around the player that is not visible on screen. Null if none was found.
+## A walkable point around the player that is not visible on screen. Null if none was found.
+## First tries at the normal spawn distance. In a narrow maze that is often a wall, so after that
+## any point in the level that the player can walk to is fine, as long as it's off screen.
 func find_offscreen_point():
 	var viewport = get_viewport()
 	var visible_world_area = (viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()).grow(24.0)
-	for attempt in 12:
-		var offset = Vector2.from_angle(randf() * TAU) * randf_range(min_spawn_distance, max_spawn_distance)
-		var point = clamp_to_world(player.global_position + offset)
-		if !visible_world_area.has_point(point):
+	for attempt in 6:
+		var point = level.grid.random_point_near(player.global_position, min_spawn_distance, max_spawn_distance)
+		if point != null && !visible_world_area.has_point(point):
+			return point
+	for attempt in 6:
+		var point = level.grid.random_point_anywhere(player.global_position)
+		if point != null && !visible_world_area.has_point(point):
 			return point
 	return null
-
-func clamp_to_world(point: Vector2):
-	if world_bounds.has_area():
-		return point.clamp(world_bounds.position, world_bounds.end)
-	return point

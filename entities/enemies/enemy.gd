@@ -5,6 +5,13 @@ class_name Enemy
 ## New enemy type: make an inherited scene of enemy.tscn (see ghost.tscn), change the sprite
 ## and the numbers below. For different movement, extend this script and rewrite
 ## physics_process or chase_velocity().
+##
+## Walls: enemies walk straight at the player when they can see them, otherwise they follow a path
+## around the walls (A*, from the level's LevelGrid). can_pass_walls skips all that and lets the enemy
+## float through walls and over the darkness instead (phantoms do it).
+##
+## Sleeping: an enemy placed in a level with a notice_distance sleeps until it sees you. If you then
+## get away (out of sight for a while, or very far), it gives up, floats back home and falls asleep again.
 
 @export var display_name: String = "Enemy"
 @export var max_health: float = 30.0
@@ -22,6 +29,31 @@ class_name Enemy
 @export var glow_color: Color = Color(0.7, 0.85, 1.0)
 @export var glow_radius: float = 42.0
 @export var glow_energy: float = 0.6
+## Ignores walls: no collision with the map and no pathfinding, just straight at the player.
+@export var can_pass_walls: bool = false
+## Enemies placed in a level wait until the player comes this close AND can be seen, then they start
+## chasing (and wake up the enemies next to them). Getting hurt wakes them too.
+## 0 = chases from the start and never gives up (enemies from spawners and wave rooms are always 0).
+@export var notice_distance: float = 0.0
+## A sleeper that is chasing you gives up when you are farther away than this...
+@export var lose_track_distance: float = 320.0
+## ...or when it hasn't seen you for this many seconds (while you are farther than notice_distance,
+## so hiding right around the corner doesn't work).
+@export var lose_track_time: float = 3.0
+
+## What the enemy is doing. Only enemies with a notice_distance ever sleep or go home.
+enum Mood { SLEEPING, CHASING, GOING_HOME }
+
+## How often (seconds) the enemy looks around: can it see the player, should it wake up or give up,
+## and which way to walk. Not every frame, because seeing and pathfinding cost a bit.
+const THINK_TIME = 0.3
+## How close to a corner of the path the enemy has to get before it heads for the next one.
+const PATH_POINT_REACHED = 6.0
+## Half the width of the "can I see the player" check. A bit less than the collision radius (6), so
+## an enemy that sees you around a corner doesn't get stuck on that corner.
+const SIGHT_HALF_WIDTH = 5.0
+## Sleeping enemies this close to one that notices the player wake up too.
+const WAKE_UP_RADIUS = 110.0
 
 @onready var sprite = $Sprite2D
 @onready var health = $Health
@@ -34,6 +66,15 @@ var is_stunned: bool = false
 var can_attack: bool = true
 var flash_tween: Tween
 var bob_time: float = 0.0
+## The level this enemy is in, for pathfinding. Null if it's not inside a Level.
+var level: Level
+## Points to walk through to reach the player (or home). Empty while the goal is in sight.
+var path: PackedVector2Array = PackedVector2Array()
+var time_until_think: float = 0.0
+var mood: Mood = Mood.CHASING
+## Where a sleeper was placed. It goes back here when it loses you.
+var home_position: Vector2
+var time_out_of_sight: float = 0.0
 
 func _ready() -> void:
 	add_to_group("Enemy")
@@ -48,6 +89,14 @@ func _ready() -> void:
 	glow.base_energy = glow_energy
 	# random start so the enemies don't all float up and down in sync
 	bob_time = randf() * TAU
+	# and so they don't all do their path search in the same frame
+	time_until_think = randf() * THINK_TIME
+	level = find_level()
+	# only sleepers use it, and they are placed in the scene, so they already have their position here
+	home_position = global_position
+	mood = Mood.SLEEPING if notice_distance > 0.0 else Mood.CHASING
+	if can_pass_walls:
+		set_collision_mask_value(1, false)
 
 func _physics_process(delta: float) -> void:
 	if health.dead:
@@ -62,15 +111,34 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	velocity = chase_velocity()
-	move_and_slide()
-	attack_player_on_contact()
+	time_until_think -= delta
+	if time_until_think <= 0:
+		time_until_think = THINK_TIME
+		think()
+
+	match mood:
+		Mood.SLEEPING:
+			return
+		Mood.CHASING:
+			velocity = chase_velocity()
+			move_and_slide()
+			attack_player_on_contact()
+		Mood.GOING_HOME:
+			# checked every frame (not in think) so it doesn't float past home and back
+			if global_position.distance_to(home_position) <= PATH_POINT_REACHED:
+				fall_asleep()
+				return
+			velocity = direction_along_path(home_position) * max_speed * status.speed_multiplier()
+			move_and_slide()
 
 func _process(delta: float) -> void:
 	bob_time += delta * 4.0
 	sprite.position.y = sin(bob_time) * bob_height
-	if is_instance_valid(player):
+	# look at the player while chasing, otherwise look where it's going
+	if mood == Mood.CHASING && is_instance_valid(player):
 		sprite.flip_h = player.global_position.x < global_position.x
+	elif absf(velocity.x) > 1.0:
+		sprite.flip_h = velocity.x < 0
 	sprite.modulate = status.tint()
 
 func chase_velocity():
@@ -78,8 +146,91 @@ func chase_velocity():
 	# stops right next to the player instead of shaking on top of them
 	if to_player.length() <= 8:
 		return Vector2.ZERO
-	var direction = (to_player.normalized() + separation_push() * 0.8).normalized()
+	var direction = (direction_along_path(player.global_position) + separation_push() * 0.8).normalized()
 	return direction * max_speed * status.speed_multiplier()
+
+## Straight at the goal if nothing is in the way, otherwise towards the next point of the path.
+func direction_along_path(goal: Vector2):
+	if path.is_empty():
+		return global_position.direction_to(goal)
+	while path.size() > 1 && global_position.distance_to(path[0]) < PATH_POINT_REACHED:
+		path.remove_at(0)
+	return global_position.direction_to(path[0])
+
+## Every THINK_TIME seconds: wake up, give up or get home, and find the way to where it's going.
+## (The player moves, so an old path goes out of date.)
+func think():
+	var distance = global_position.distance_to(player.global_position)
+	var sees_player = can_see(player.global_position)
+
+	if mood != Mood.CHASING && distance <= notice_distance && sees_player:
+		notice_player()
+	elif mood == Mood.CHASING && player_got_away(distance, sees_player):
+		give_up()
+
+	match mood:
+		Mood.CHASING:
+			path = find_path_to(player.global_position, sees_player)
+		Mood.GOING_HOME:
+			path = find_path_to(home_position, can_see(home_position))
+
+## Empty when the enemy can walk straight there (or there is no way at all, then it tries straight).
+func find_path_to(goal: Vector2, goal_in_sight: bool) -> PackedVector2Array:
+	if can_pass_walls || level == null || goal_in_sight:
+		return PackedVector2Array()
+	return level.grid.find_path(global_position, goal)
+
+## True if there is no wall between the enemy and the point. Checks two lines, one on each side of
+## the enemy, so it doesn't count as "seen" when only the middle of the enemy would fit past a corner.
+func can_see(point: Vector2) -> bool:
+	var space = get_world_2d().direct_space_state
+	var sideways = global_position.direction_to(point).orthogonal() * SIGHT_HALF_WIDTH
+	for offset in [sideways, -sideways]:
+		# 1 = only the "world" physics layer (walls, NPCs)
+		var query = PhysicsRayQueryParameters2D.create(global_position + offset, point + offset, 1)
+		if !space.intersect_ray(query).is_empty():
+			return false
+	return true
+
+## Wakes up (or turns around on the way home) and chases the player.
+func notice_player():
+	if mood == Mood.CHASING:
+		return
+	mood = Mood.CHASING
+	time_out_of_sight = 0.0
+	path = PackedVector2Array()
+	VFX.floating_text(global_position + Vector2(0, -22), "!", Color(1, 0.85, 0.3), 12)
+	for other in get_tree().get_nodes_in_group("Enemy"):
+		if other != self && other.global_position.distance_to(global_position) <= WAKE_UP_RADIUS:
+			other.notice_player()
+
+## Only sleepers give up, enemies from wave rooms and spawners chase you forever.
+func player_got_away(distance: float, sees_player: bool) -> bool:
+	if notice_distance <= 0.0:
+		return false
+	if distance > lose_track_distance:
+		return true
+	if sees_player || distance <= notice_distance:
+		time_out_of_sight = 0.0
+	else:
+		time_out_of_sight += THINK_TIME
+	return time_out_of_sight >= lose_track_time
+
+func give_up():
+	mood = Mood.GOING_HOME
+	path = PackedVector2Array()
+	VFX.floating_text(global_position + Vector2(0, -22), "?", Color(0.75, 0.8, 0.95), 12)
+
+func fall_asleep():
+	mood = Mood.SLEEPING
+	velocity = Vector2.ZERO
+	path = PackedVector2Array()
+
+func find_level():
+	var node = get_parent()
+	while node != null && !(node is Level):
+		node = node.get_parent()
+	return node
 
 ## Pushes away from other enemies that are too close so they don't stack into one blob.
 func separation_push():
@@ -111,6 +262,7 @@ func attack_player_on_contact():
 
 ## Called by HealthComponent after it has subtracted the damage.
 func damage(attack):
+	notice_player()
 	start_white_flash()
 	VFX.floating_text(global_position + Vector2(0, -14), str(roundi(attack.attack_damage)), Attack.element_color(attack.element).lightened(0.3))
 	# attacks without stun (burning) shouldn't interrupt walking

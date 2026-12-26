@@ -14,6 +14,10 @@ signal element_reaction(reaction_name)
 ## Ask Main to go to another level. LevelExit nodes emit this. spawn_name is a Marker2D in the
 ## level's SpawnPoints node ("start").
 signal level_change_requested(level_path, spawn_name)
+## Show a short message in the middle of the screen (the HUD listens). Used by WaveRoom.
+signal message_requested(text, color)
+## A WaveRoom was won. room_name is the room_name set on the WaveRoom. For quests later.
+signal room_cleared(room_name)
 signal stats_changed
 
 var deaths: int = 0

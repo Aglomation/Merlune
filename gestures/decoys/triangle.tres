@@ -8,4 +8,4 @@ gesture_name = "Triangle"
 points = Array[Vector2]([Vector2(50, 0), Vector2(100, 100), Vector2(0, 100), Vector2(50, 0)])
 spell_color = Color(0.6, 0.6, 0.65, 1)
 is_closed_shape = true
-max_score = 0.1
+max_score = 0.12

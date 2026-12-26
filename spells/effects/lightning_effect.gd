@@ -3,6 +3,7 @@ class_name LightningEffect
 
 ## Instant bolt from the player towards the aim point. Hits EVERY enemy close to the line,
 ## no travel time. Length and thickness come from beam_length / beam_width in the SpellData.
+## The bolt stops at the first wall in the way.
 
 ## Distance between the points of the zigzag.
 const ZIGZAG_STEP = 14.0
@@ -23,6 +24,7 @@ func on_setup():
 	if direction == Vector2.ZERO:
 		direction = Vector2.RIGHT
 	bolt_end = direction * data.beam_length
+	stop_at_wall()
 
 	damage_enemies_on_line()
 	make_zigzag()
@@ -42,6 +44,14 @@ func add_bolt_lights():
 		new_light.fade_out(data.lifetime)
 	# the brightest flash is where it ends
 	flash_light(global_position + bolt_end, 1.4, data.lifetime * 1.5)
+
+## Makes the bolt shorter if a wall is in the way, so it can't hit enemies on the other side.
+func stop_at_wall():
+	# 1 = only the "world" physics layer (walls, NPCs)
+	var query = PhysicsRayQueryParameters2D.create(global_position, global_position + bolt_end, 1)
+	var hit = get_world_2d().direct_space_state.intersect_ray(query)
+	if !hit.is_empty():
+		bolt_end = hit.position - global_position
 
 func damage_enemies_on_line():
 	var line_start = global_position

@@ -10,6 +10,10 @@ class_name CastingController
 ##   3. Keep the left button down and draw the symbol anywhere on the screen.
 ##   4. Let go of the left button: the spell is cast at the locked aim point.
 ##
+## TARGET LOCK: you don't have to click exactly on an enemy. When the mouse is close to one, the
+## crosshair slides onto it, and if you start drawing then, the aim locks onto the ENEMY instead of
+## the spot: the crosshair follows it while you draw and the spell goes where it is when you finish.
+##
 ## Esc while drawing cancels the spell. Once you have started drawing, letting go of right click
 ## doesn't cancel it, only letting go of the left button finishes it.
 ##
@@ -32,6 +36,10 @@ const SLOW_TIME_SCALE = 0.2
 @export var regen_delay: float = 0.7
 ## Slow motion only starts if you have at least this much, so you never get tiny slowdowns.
 @export var min_focus_to_slow: float = 25.0
+## The crosshair is pulled onto an enemy when the mouse is this close to it (world pixels).
+@export var target_lock_radius: float = 28.0
+## How fast the crosshair slides onto an enemy and back off it. Higher = snappier.
+@export var target_slide_speed: float = 20.0
 
 ## Turned off during level changes and the death screen. Turning it off ends aim mode.
 var enabled: bool = true:
@@ -53,6 +61,13 @@ var is_slow: bool = false
 var aim_locked: bool = false
 ## Where the spell will go, in world coordinates.
 var aim_position: Vector2 = Vector2.ZERO
+## The enemy the crosshair is pulled onto (null = no enemy near the mouse).
+var hovered_enemy: Node2D
+## How far the crosshair is from the mouse. Slides towards (enemy - mouse) when an enemy is hovered
+## and back to zero when not, so the crosshair never jumps but also never lags behind the mouse.
+var aim_offset: Vector2 = Vector2.ZERO
+## While drawing: the enemy the aim is locked onto. Null = locked onto a spot on the ground.
+var locked_enemy: Node2D
 ## The spell the current drawing looks like (null = not a spell).
 var preview_spell: SpellData
 var preview_gesture_name: String = ""
@@ -97,9 +112,42 @@ func _process(delta: float) -> void:
 	update_focus_meter(real_delta)
 
 	if is_aiming:
-		if !aim_locked:
-			aim_position = player.get_global_mouse_position()
+		update_aim(real_delta)
 		update_aim_reticle()
+
+func update_aim(real_delta: float):
+	if aim_locked:
+		# follow the locked enemy; if it dies the aim stays where it died
+		if is_alive_enemy(locked_enemy):
+			aim_position = locked_enemy.global_position
+		return
+
+	var mouse = player.get_global_mouse_position()
+	hovered_enemy = find_enemy_to_lock(mouse)
+	var wanted_offset = Vector2.ZERO
+	if hovered_enemy != null:
+		wanted_offset = hovered_enemy.global_position - mouse
+	# real time, so the slide is just as fast in slow motion. 1 - exp(...) makes it the same on any frame rate
+	aim_offset = aim_offset.lerp(wanted_offset, 1.0 - exp(-target_slide_speed * real_delta))
+	aim_position = mouse + aim_offset
+
+## The closest enemy within target_lock_radius of the point. The one already hovered stays a bit
+## longer (1.4x the radius), so the crosshair doesn't flicker between enemy and ground at the edge.
+func find_enemy_to_lock(point: Vector2):
+	if is_alive_enemy(hovered_enemy) && hovered_enemy.global_position.distance_to(point) <= target_lock_radius * 1.4:
+		return hovered_enemy
+	var closest = null
+	var closest_distance = target_lock_radius
+	for enemy in get_tree().get_nodes_in_group("Enemy"):
+		var distance = enemy.global_position.distance_to(point)
+		if distance <= closest_distance:
+			closest = enemy
+			closest_distance = distance
+	return closest
+
+## Dead enemies leave the "Enemy" group straight away but stay around a moment for the fade out.
+func is_alive_enemy(node) -> bool:
+	return is_instance_valid(node) && node.is_in_group("Enemy")
 
 func update_focus_meter(real_delta: float):
 	var focus_before = focus
@@ -136,6 +184,8 @@ func set_aiming(on: bool):
 	set_slow_motion(false)
 	regen_pause_left = regen_delay
 	cancel_drawing()
+	hovered_enemy = null
+	aim_offset = Vector2.ZERO
 	aim_reticle.hide_aim()
 
 func set_slow_motion(on: bool):
@@ -152,6 +202,9 @@ func set_slow_motion(on: bool):
 func cancel_drawing():
 	gesture_canvas.cancel_stroke()
 	aim_locked = false
+	locked_enemy = null
+	# the mouse has moved while drawing, the old slide doesn't fit anymore
+	aim_offset = Vector2.ZERO
 	preview_spell = null
 	preview_gesture_name = ""
 
@@ -159,7 +212,8 @@ func cancel_drawing():
 # converted to screen positions.
 func update_aim_reticle():
 	var world_to_screen = player.get_viewport().get_canvas_transform()
-	aim_reticle.show_aim(world_to_screen * player.global_position, world_to_screen * aim_position, aim_locked)
+	var on_enemy = is_alive_enemy(locked_enemy) if aim_locked else is_alive_enemy(hovered_enemy)
+	aim_reticle.show_aim(world_to_screen * player.global_position, world_to_screen * aim_position, aim_locked, on_enemy)
 
 	if preview_spell != null:
 		# the spell the drawing looks like. Greyed out and with a timer while it can't be cast yet
@@ -182,12 +236,17 @@ func _on_match_changed(gesture_name):
 	preview_spell = player.spell_caster.get_spell(gesture_name)
 
 func _on_draw_started(_start_position):
-	# the mouse is exactly where the left button was pressed
-	aim_position = player.get_global_mouse_position()
+	# the aim stays where the crosshair is (on the hovered enemy if there is one), not exactly where
+	# the button went down, so you can be a bit off
 	aim_locked = true
+	locked_enemy = hovered_enemy if is_alive_enemy(hovered_enemy) else null
+	if locked_enemy != null:
+		aim_position = locked_enemy.global_position
 
 func _on_draw_complete(gesture_name):
 	aim_locked = false
+	locked_enemy = null
+	aim_offset = Vector2.ZERO
 	preview_spell = null
 	preview_gesture_name = ""
 	player.spell_caster.cast_gesture(gesture_name, aim_position)

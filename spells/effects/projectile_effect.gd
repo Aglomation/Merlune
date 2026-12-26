@@ -3,6 +3,7 @@ class_name ProjectileEffect
 
 ## Flies in a straight line towards the aim point and hits enemies on the way.
 ## Optional splash damage (radius) and piercing. Fireball and Water Splash use this.
+## Explodes when it hits a wall (the Hitbox also looks at physics layer 1, "world").
 
 var direction: Vector2 = Vector2.RIGHT
 var time_alive: float = 0.0
@@ -12,6 +13,7 @@ var finished: bool = false
 
 func _ready() -> void:
 	$Hitbox.area_entered.connect(_on_hitbox_area_entered)
+	$Hitbox.body_entered.connect(_on_hitbox_body_entered)
 
 func on_setup():
 	direction = (target_position - global_position).normalized()
@@ -55,13 +57,25 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 
 	# goes through `pierce` extra enemies before it explodes
 	if enemies_hit > data.pierce:
-		finished = true
-		VFX.burst(global_position, data.color, 16, 110.0)
-		# a bigger, brighter flash than the light the projectile had
-		flash_light(global_position, 1.8, 0.35)
-		queue_free()
+		explode()
 
-## Half damage to every other enemy near the impact.
+## Only bodies on the "world" layer (walls, NPCs) are found, enemies are found through their hitbox.
+## Hitting a wall still does the splash damage, so you can hit enemies around a corner with it.
+func _on_hitbox_body_entered(_body: Node2D) -> void:
+	if finished:
+		return
+	if data.radius > 0:
+		splash_damage(null)
+	explode()
+
+func explode():
+	finished = true
+	VFX.burst(global_position, data.color, 16, 110.0)
+	# a bigger, brighter flash than the light the projectile had
+	flash_light(global_position, 1.8, 0.35)
+	queue_free()
+
+## Half damage to every other enemy near the impact. directly_hit_hitbox is null when it hit a wall.
 func splash_damage(directly_hit_hitbox):
 	for enemy in enemies_near(global_position, data.radius):
 		if enemy.hitbox == directly_hit_hitbox || hitboxes_already_hit.has(enemy.hitbox):

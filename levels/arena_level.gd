@@ -7,8 +7,7 @@ class_name ArenaLevel
 @onready var spawner = $Entities/EnemySpawner
 
 func on_player_entered(player):
-	spawner.world_bounds = get_world_rect().grow(-10.0)
-	spawner.start(player)
+	spawner.start(player, self)
 
 func on_player_left():
 	spawner.stop()

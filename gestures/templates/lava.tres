@@ -5,7 +5,8 @@
 [resource]
 script = ExtResource("1_gesture")
 gesture_name = "Lava"
-points = Array[Vector2]([Vector2(0, 45), Vector2(25, 0), Vector2(50, 45), Vector2(75, 0), Vector2(100, 45)])
-spell_color = Color(1, 0.35, 0.05, 1)
+points = Array[Vector2]([Vector2(110, 275), Vector2(180, 147), Vector2(250, 275), Vector2(320, 150), Vector2(393, 276), Vector2(110, 275)])
+spell_color = Color(1, 0.349, 0.051, 1)
 allow_flipped_h = true
-max_score = 0.14
+max_score = 0.17
+rotation_tolerance_deg = 20

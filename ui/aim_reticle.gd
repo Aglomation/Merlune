@@ -9,6 +9,11 @@ class_name AimReticle
 var line_start: Vector2 = Vector2.ZERO
 ## Locked = you have started drawing, the aim no longer follows the mouse.
 var locked: bool = false
+## The crosshair is on an enemy (hovered or locked). Shown as four corners closing in around it.
+var on_enemy: bool = false
+## 0..1, animates the corners in and out.
+var enemy_amount: float = 0.0
+var time_alive: float = 0.0
 
 var preview_text: String = ""
 var preview_color: Color = Color(1, 1, 1)
@@ -19,16 +24,24 @@ var preview_range: float = 0.0
 func _ready() -> void:
 	hide()
 
-func show_aim(player_screen_position: Vector2, aim_screen_position: Vector2, is_locked: bool):
+func show_aim(player_screen_position: Vector2, aim_screen_position: Vector2, is_locked: bool, is_on_enemy: bool = false):
 	line_start = player_screen_position
 	position = aim_screen_position
 	locked = is_locked
+	on_enemy = is_on_enemy
 	show()
 	queue_redraw()
+
+func _process(delta: float) -> void:
+	# real time, the game is in slow motion while aiming
+	var real_delta = delta / max(Engine.time_scale, 0.01)
+	time_alive += real_delta
+	enemy_amount = move_toward(enemy_amount, 1.0 if on_enemy else 0.0, real_delta * 8.0)
 
 func hide_aim():
 	hide()
 	clear_preview()
+	enemy_amount = 0.0
 
 ## All positions are in screen coordinates. range_px 0 = the spell has no range limit.
 func set_preview(text: String, color: Color, target_screen_position: Vector2, range_px: float):
@@ -56,6 +69,7 @@ func _draw() -> void:
 	draw_line(Vector2(5, 0), Vector2(14, 0), color, 1.5)
 	draw_line(Vector2(0, -14), Vector2(0, -5), color, 1.5)
 	draw_line(Vector2(0, 5), Vector2(0, 14), color, 1.5)
+	draw_enemy_corners(color)
 	# line_start is in screen space, this node is at the aim point, so subtract our position
 	draw_dashed_line(Vector2.ZERO, from_player, Color(color.r, color.g, color.b, 0.35), 1.0, 4.0)
 
@@ -70,3 +84,18 @@ func _draw() -> void:
 	var font = ThemeDB.fallback_font
 	draw_string_outline(font, Vector2(14, -12), preview_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 3, Color(0, 0, 0, 0.9))
 	draw_string(font, Vector2(14, -12), preview_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, preview_color)
+
+## Four corners around the crosshair that close in when it's on an enemy, and slowly turn once the
+## aim is locked onto it, so you can see the spell will follow that enemy.
+func draw_enemy_corners(color: Color):
+	if enemy_amount <= 0.0:
+		return
+	var distance = lerpf(24.0, 15.0, ease(enemy_amount, 0.4))
+	var spin = time_alive * 1.5 if locked else 0.0
+	var corner_color = Color(color.r, color.g, color.b, color.a * enemy_amount)
+	for i in 4:
+		var angle = TAU / 4.0 * i + PI / 4.0 + spin
+		var corner = Vector2.from_angle(angle) * distance
+		# the two arms point back along the sides, so it looks like the corner of a square
+		draw_line(corner, corner + Vector2.from_angle(angle + PI * 0.75) * 5.0, corner_color, 1.5)
+		draw_line(corner, corner + Vector2.from_angle(angle - PI * 0.75) * 5.0, corner_color, 1.5)

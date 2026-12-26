@@ -20,14 +20,19 @@ seconds keeps the slow motion going, casting faster than that mixes slow and nor
 Press **Esc** while drawing to cancel the spell.
 
 Once you have started drawing, letting go of right click doesn't matter, the spell is finished when you let go of the left button.
+
+**Target lock:** you don't have to click exactly on an enemy. When the mouse is near one, the crosshair slides onto it and
+four corners close in around it. Start drawing then and the aim locks onto that enemy: the crosshair follows it while you
+draw (the corners turn) and the spell goes where the enemy is when you finish. Away from enemies the crosshair is exactly
+on the mouse. Tune it with `target_lock_radius` and `target_slide_speed` on `CastingController`.
 While you draw, the crosshair shows which spell your drawing looks like, where it will land (aim assist and range
 are included) and how long until it can be cast again. A grey name with a question mark means the shape isn't a spell.
 
 | Shape | Spell | Notes |
 |---|---|---|
-| Line | Lightning | Fast, weak, hits everything on the line |
+| Lightning bolt (down-left, across, down-left) | Lightning | Fast, weak, hits everything on the line |
 | Star | Fireball | Explodes, sets things on fire |
-| Water drop | Water Splash | Makes enemies wet and slower |
+| Water drop (point at the top) | Water Splash | Makes enemies wet and slower |
 | Heart | Heal | 15 HP, 8 second delay |
 | Zigzag | Lava | Area on the ground. Hurts you a bit too if you stand in it |
 
@@ -47,7 +52,8 @@ ui/          hud, spell_slot, aim_reticle
 lighting/    GlowLight, ambient light, lamp.tscn, campfire.tscn. See lighting/README.md
 vfx/         particles, rings and floating numbers
 main/        main.tscn: the permanent root (always loaded). Owns the World (current level), Player, UI and the level fade
-levels/      the levels (hub, arena), level.gd (base), level_exit, enemy_spawner. See levels/README.md
+levels/      the levels (hub, arena, catacombs), level.gd (base), level_grid (walls + pathfinding), ground_tileset, level_exit, enemy_spawner,
+             rooms/ (Door, WaveRoom, RoomWave). See levels/README.md
 Assets/      sprites and tiles
 ```
 
@@ -58,7 +64,7 @@ Assets/      sprites and tiles
 
 ## Add things
 - **Spell:** see spells/README.md
-- **Enemy:** make an inherited scene of `entities/enemies/enemy.tscn` (like ghost.tscn), then add it to `enemy_scenes` on EnemySpawner in main.tscn.
+- **Enemy:** make an inherited scene of `entities/enemies/enemy.tscn` (like ghost.tscn), then add it to `enemy_scenes` on the EnemySpawner (arena.tscn) or to a RoomWave in a WaveRoom (catacombs.tscn), or place it in a level with a `notice_distance` so it sleeps until you come close (and goes back to sleep if you get away). Tick `can_pass_walls` if it should float through walls like the phantom.
 - **Level:** see levels/README.md
 
 ## NPCs and quests
@@ -72,6 +78,18 @@ things you have said before. See `dialogue/README.md` and `quests/README.md`.
 current level is a child of its `World` node. Walking into a `LevelExit` (or dying) makes Main fade out, swap
 the level and fade in, so the player keeps their health and upgrades between levels. Death sends you back to
 the hub. See levels/README.md.
+
+## Maps
+Where you paint tiles is where you can walk. Unpainted cells and water become walls when a level loads, so a map
+can be any shape: rooms joined by corridors, dead ends, a maze. Enemies find their way
+around the walls with A*, phantoms float straight through them, and spells stop at them. See levels/README.md.
+
+## The catacombs
+A dungeon in the style of Minecraft Dungeons: about 2600 x 1800 pixels of rooms and corridors (almost a minute
+of just walking from the entrance to the way out). Four of the rooms are **wave rooms**: when you walk in, the door
+behind you seals, waves of enemies come, and when the last wave is beaten the doors open, including the one to
+the next part of the dungeon. Between them there are quieter rooms with sleeping enemies that wake up when they
+see you, a shrine with a campfire, and side rooms off the main path. See levels/README.md.
 
 ## Lighting
 The levels are dark and lit by lights: the player, enemies, spells (lightning lights up the ground along the bolt),

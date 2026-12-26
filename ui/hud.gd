@@ -21,6 +21,7 @@ func _ready() -> void:
 	$FocusBar.add_theme_stylebox_override("fill", flat_box(FOCUS_COLOR))
 
 	GameHandler.stats_changed.connect(update_stats)
+	GameHandler.message_requested.connect(show_message)
 	update_stats()
 
 	QuestHandler.quest_changed.connect(update_quest_list)

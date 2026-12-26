@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="GestureTemplate" format=3]
 
-[ext_resource type="Script" path="res://gestures/gesture_template.gd" id="1_gesture"]
+[ext_resource type="Script" uid="uid://kkrbx6fi7ni1" path="res://gestures/gesture_template.gd" id="1_gesture"]
 
 [resource]
 script = ExtResource("1_gesture")
 gesture_name = "Water"
-points = Array[Vector2]([Vector2(299, 128), Vector2(284, 203), Vector2(263, 231), Vector2(258, 264), Vector2(276, 292), Vector2(323, 291), Vector2(343, 260), Vector2(335, 225), Vector2(312, 199), Vector2(300, 127)])
+points = Array[Vector2]([Vector2(50, 0), Vector2(50.15, 0.62), Vector2(50.86, 2.45), Vector2(52.3, 5.45), Vector2(54.54, 9.55), Vector2(57.53, 14.64), Vector2(61.14, 20.61), Vector2(65.14, 27.3), Vector2(69.29, 34.55), Vector2(73.26, 42.18), Vector2(76.76, 50), Vector2(79.47, 57.82), Vector2(81.14, 65.45), Vector2(81.57, 72.7), Vector2(80.62, 79.39), Vector2(78.26, 85.36), Vector2(74.53, 90.45), Vector2(69.59, 94.55), Vector2(63.65, 97.55), Vector2(57.01, 99.38), Vector2(50, 100), Vector2(42.99, 99.38), Vector2(36.35, 97.55), Vector2(30.41, 94.55), Vector2(25.47, 90.45), Vector2(21.74, 85.36), Vector2(19.38, 79.39), Vector2(18.43, 72.7), Vector2(18.86, 65.45), Vector2(20.53, 57.82), Vector2(23.24, 50), Vector2(26.74, 42.18), Vector2(30.71, 34.55), Vector2(34.86, 27.3), Vector2(38.86, 20.61), Vector2(42.47, 14.64), Vector2(45.46, 9.55), Vector2(47.7, 5.45), Vector2(49.14, 2.45), Vector2(49.85, 0.62)])
 spell_color = Color(0.357, 0.573, 0.725, 1)
 is_closed_shape = true
-max_score = 0.15
+max_score = 0.14
+rotation_tolerance_deg = 20.0
